@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0B1929">
+<meta name="description" content="Carnet de route interactif - Corse 2026 - 16 au 30 mai">
+<title>Carnet de Route · Corse 2026</title>
+
+<!-- DEPLOIEMENT GITHUB PAGES
+  1. Creez un depot nomme "corse-2026" sur https://github.com/aqualio-png
+  2. Uploadez ce fichier comme "index.html" a la racine
+  3. Settings > Pages > Branch: main > / (root) > Save
+  4. URL disponible: https://aqualio-png.github.io/corse-2026/
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ─────────────────────────────────────────
+   RESET & TOKENS
+───────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-behavior:smooth}
+body{
+  min-height:100%;
+  font-family:'DM Sans',sans-serif;
+  background:#F2EDE3;
+  color:#1A2A3A;
+  overscroll-behavior:none;
+  overflow-x:hidden;
+}
+:root{
+  --navy:#0B1929;
+  --navy-mid:#132336;
+  --terra:#C4633A;
+  --terra-light:#E07A52;
+  --sand:#F5EDD6;
+  --sand-light:#FDFAF3;
+  --teal:#2A8F7F;
+  --slate:#8B9BB4;
+  --green:#2D9E5F;
+  --header-h:68px;
+  --tabs-h:68px;
+  --r:14px;
+  --r-sm:8px;
+}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+img{display:block;max-width:100%}
+
+/* ─────────────────────────────────────────
+   HEADER
+───────────────────────────────────────── */
+.app-header{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--header-h);
+  background:var(--navy);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  z-index:200;
+}
+.header-left h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;
+  color:#fff;letter-spacing:.03em;
+  line-height:1.2;
+}
+.header-left p{font-size:11px;color:var(--slate);margin-top:1px}
+.progress-ring{width:46px;height:46px;position:relative;flex-shrink:0}
+.progress-ring svg{transform:rotate(-90deg);display:block}
+.pr-bg{fill:none;stroke:#1E3350;stroke-width:4}
+.pr-fg{fill:none;stroke:var(--terra);stroke-width:4;stroke-linecap:round;
+  transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1)}
+.pr-pct{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:10px;font-weight:600;color:var(--terra-light);
+}
+
+/* ─────────────────────────────────────────
+   STAGE PROGRESS
+───────────────────────────────────────── */
+.stage-progress{
+  position:fixed;top:var(--header-h);left:0;right:0;
+  height:3px;background:var(--navy-mid);z-index:199;
+}
+.stage-progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--terra),var(--terra-light));
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ─────────────────────────────────────────
+   MAIN SCROLL AREA
+───────────────────────────────────────── */
+.main{
+  padding-top:calc(var(--header-h) + 3px);
+  padding-bottom:calc(var(--tabs-h) + 12px);
+}
+
+/* ─────────────────────────────────────────
+   STAGE HERO
+───────────────────────────────────────── */
+.stage-hero{
+  background:var(--navy);
+  padding:18px 16px 16px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.stage-hero::before{
+  content:'';
+  position:absolute;right:-30px;top:-20px;
+  width:140px;height:140px;
+  border-radius:50%;
+  background:rgba(196,99,58,.12);
+}
+.stage-hero h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:600;font-style:italic;
+  color:#fff;line-height:1.2;margin-bottom:4px;
+  position:relative;z-index:1;
+}
+.stage-hero p{font-size:13px;color:var(--slate);position:relative;z-index:1}
+.stage-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.chip{
+  font-size:11px;font-weight:500;
+  padding:4px 10px;border-radius:20px;
+  background:rgba(255,255,255,.08);color:#cbd5e1;
+  border:1px solid rgba(255,255,255,.12);
+}
+.chip.hi{background:var(--terra);color:#fff;border-color:transparent}
+
+/* ─────────────────────────────────────────
+   DAY CARD
+───────────────────────────────────────── */
+.day-wrap{margin:0 12px 12px}
+.day-card{
+  background:#fff;
+  border-radius:var(--r);
+  overflow:hidden;
+  border:1px solid rgba(0,0,0,.06);
+}
+.day-header{
+  display:grid;
+  grid-template-columns:52px 1fr auto;
+  align-items:center;gap:12px;
+  padding:14px 14px 14px 12px;
+  cursor:pointer;user-select:none;
+}
+.day-header:active{background:#fafaf8}
+.day-num{
+  width:48px;height:48px;
+  background:var(--sand);
+  border-radius:var(--r-sm);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:background .2s;
+}
+.day-num.done{background:#DCFCE7}
+.day-num .dn{font-size:22px;font-weight:600;color:var(--navy);line-height:1}
+.day-num .dm{font-size:9px;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;margin-top:1px}
+.day-num.done .dn{color:var(--green)}
+.day-info{min-width:0}
+.day-info h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-weight:600;
+  color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:3px;
+}
+.day-info p{font-size:11px;color:var(--slate)}
+.day-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.wx-badge{
+  font-size:10px;font-weight:600;
+  padding:3px 8px;border-radius:10px;white-space:nowrap;
+}
+.wx-sun{background:#FEF9C3;color:#854D0E}
+.wx-cloud{background:#E2E8F0;color:#475569}
+.wx-best{background:#DCFCE7;color:#166534}
+.chev{font-size:18px;color:var(--slate);transition:transform .25s;line-height:1;margin-top:2px}
+.chev.open{transform:rotate(180deg)}
+
+/* ─────────────────────────────────────────
+   DAY BODY
+───────────────────────────────────────── */
+.day-body{display:none;border-top:1px solid #F5F5F0}
+.day-body.open{display:block}
+
+/* ─────────────────────────────────────────
+   STOP ITEM
+───────────────────────────────────────── */
+.stop-item{border-bottom:1px solid #F5F5F0;overflow:hidden}
+.stop-item:last-child{border-bottom:none}
+
+.stop-img-area{
+  width:100%;height:150px;
+  position:relative;overflow:hidden;cursor:pointer;
+}
+.stop-img-bg{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.stop-img-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(11,25,41,.55) 0%,transparent 55%);
+}
+.stop-img-bg .bg-emoji{
+  font-size:56px;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.3));
+}
+.stop-img-real{
+  width:100%;height:100%;object-fit:cover;
+  position:absolute;inset:0;
+}
+.stop-type-tag{
+  position:absolute;bottom:8px;left:10px;
+  font-size:10px;font-weight:600;letter-spacing:.04em;
+  color:rgba(255,255,255,.95);
+  background:rgba(11,25,41,.45);
+  backdrop-filter:blur(6px);
+  padding:3px 9px;border-radius:20px;z-index:2;
+}
+.stop-photo-badge{
+  position:absolute;bottom:8px;right:8px;
+  font-size:10px;font-weight:700;
+  background:var(--terra);color:#fff;
+  padding:3px 9px;border-radius:20px;z-index:2;
+  display:none;
+}
+.stop-photo-badge.on{display:block}
+.stop-add-hint{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;
+  background:rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  color:#fff;font-size:11px;font-weight:500;
+  padding:6px 14px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.3);
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+/* STOP CONTENT */
+.stop-content{padding:12px 14px 14px}
+.stop-top{display:flex;gap:12px;align-items:flex-start}
+.stop-cb{
+  width:28px;height:28px;flex-shrink:0;margin-top:1px;
+  border-radius:8px;border:2px solid #D1D5DB;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+}
+.stop-cb.checked{background:var(--green);border-color:var(--green)}
+.stop-cb svg{display:none}
+.stop-cb.checked svg{display:block}
+.stop-text h4{
+  font-size:14px;font-weight:600;color:var(--navy);
+  margin-bottom:3px;
+  transition:color .2s;
+}
+.stop-item.done .stop-text h4{color:var(--slate);text-decoration:line-through}
+.stop-item.done .stop-content{background:#FAFAF8}
+.stop-text p{font-size:12px;color:#4A6080;line-height:1.55}
+.stop-tip{
+  font-size:11.5px;color:#64748B;line-height:1.5;
+  background:#F8F6F0;
+  border-left:3px solid var(--terra-light);
+  padding:6px 10px;
+  border-radius:0 6px 6px 0;
+  margin-top:8px;
+}
+.stop-actions{display:flex;gap:8px;margin-top:11px}
+.btn-add-photo{
+  flex:1;padding:10px 12px;
+  border-radius:10px;border:1.5px dashed #D1D5DB;
+  background:#fff;font-size:12px;font-weight:500;color:#64748B;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-add-photo:active{background:#F8F6F0}
+.btn-see-photos{
+  padding:10px 14px;
+  border-radius:10px;border:1.5px solid var(--terra);
+  background:#FFF5F0;font-size:12px;font-weight:600;color:var(--terra);
+  display:none;
+}
+.btn-see-photos.on{display:block}
+.btn-see-photos:active{background:#FDDCCC}
+
+/* ─────────────────────────────────────────
+   BOTTOM TABS
+───────────────────────────────────────── */
+.bottom-tabs{
+  position:fixed;bottom:0;left:0;right:0;
+  height:var(--tabs-h);
+  background:#fff;
+  border-top:1px solid rgba(0,0,0,.08);
+  display:flex;z-index:200;
+}
+.tab-btn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  border:none;background:none;padding:8px 4px;
+  transition:background .15s;
+}
+.tab-btn:active{background:#F5F5F0}
+.tab-icon{font-size:22px;line-height:1}
+.tab-label{font-size:9px;font-weight:500;color:var(--slate);transition:color .2s;letter-spacing:.02em}
+.tab-btn.active .tab-label{color:var(--terra);font-weight:600}
+.tab-progress{
+  width:28px;height:3px;background:#E2E8F0;
+  border-radius:2px;margin-top:1px;overflow:hidden;
+}
+.tab-progress-fill{height:100%;background:var(--terra);border-radius:2px;transition:width .4s}
+
+/* ─────────────────────────────────────────
+   FAB
+───────────────────────────────────────── */
+.fab{
+  position:fixed;
+  bottom:calc(var(--tabs-h) + 16px);right:16px;
+  width:54px;height:54px;border-radius:50%;
+  background:var(--terra);color:#fff;border:none;
+  font-size:22px;
+  box-shadow:0 4px 16px rgba(196,99,58,.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:190;transition:transform .15s;
+}
+.fab:active{transform:scale(.93)}
+
+/* ─────────────────────────────────────────
+   PHOTO MODAL
+───────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(11,25,41,.85);
+  z-index:300;display:none;flex-direction:column;
+}
+.modal-bg.open{display:flex}
+.modal-topbar{
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.modal-topbar h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:600;color:#fff;
+}
+.modal-close-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.12);border:none;color:#fff;
+  font-size:20px;display:flex;align-items:center;justify-content:center;
+}
+.modal-scroll{flex:1;overflow-y:auto;padding:12px}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-thumb{
+  aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;
+}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-del-btn{
+  position:absolute;top:6px;right:6px;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(220,38,38,.85);border:none;color:#fff;
+  font-size:14px;display:flex;align-items:center;justify-content:center;
+}
+.photo-empty{
+  display:flex;flex-direction:column;align-items:center;
+  padding:40px 20px;color:rgba(255,255,255,.5);text-align:center;
+}
+.photo-empty .big{font-size:44px;margin-bottom:10px}
+.photo-empty p{font-size:13px}
+.modal-footer{
+  padding:14px 16px;
+  padding-bottom:max(14px,env(safe-area-inset-bottom));
+  flex-shrink:0;
+}
+.btn-upload{
+  width:100%;padding:15px;
+  background:var(--terra);color:#fff;border:none;border-radius:12px;
+  font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-upload:active{background:var(--terra-light)}
+
+/* ─────────────────────────────────────────
+   EXPORT SHEET
+───────────────────────────────────────── */
+.sheet-bg{
+  position:fixed;inset:0;background:rgba(11,25,41,.6);
+  z-index:400;display:none;align-items:flex-end;
+}
+.sheet-bg.open{display:flex}
+.sheet{
+  background:#fff;width:100%;
+  border-radius:20px 20px 0 0;
+  padding:22px 16px;
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+.sheet-handle{
+  width:40px;height:4px;background:#E2E8F0;
+  border-radius:2px;margin:0 auto 18px;
+}
+.sheet h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;color:var(--navy);margin-bottom:4px;
+}
+.sheet p{font-size:13px;color:var(--slate);margin-bottom:16px}
+.sheet-option{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;background:#FAFAF8;border-radius:12px;
+  margin-bottom:10px;border:1.5px solid transparent;
+  cursor:pointer;
+}
+.sheet-option:active{background:#F2EDE3}
+.so-icon{font-size:30px;flex-shrink:0}
+.so-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.so-desc{font-size:12px;color:var(--slate)}
+.btn-cancel{
+  width:100%;padding:13px;background:#F2EDE3;border:none;
+  border-radius:12px;font-size:15px;font-weight:500;
+  color:var(--slate);margin-top:4px;font-family:'DM Sans',sans-serif;
+}
+.btn-cancel:active{background:#E8E0D0}
+
+/* ─────────────────────────────────────────
+   FULLSCREEN PHOTO
+───────────────────────────────────────── */
+.fs-bg{
+  position:fixed;inset:0;background:#000;
+  z-index:500;display:none;
+  align-items:center;justify-content:center;
+}
+.fs-bg.open{display:flex}
+.fs-bg img{max-width:100%;max-height:100%;object-fit:contain}
+.fs-close{
+  position:absolute;top:14px;right:14px;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:none;color:#fff;
+  font-size:22px;display:flex;align-items:center;justify-content:center;
+}
+
+/* ─────────────────────────────────────────
+   DEPLOY BANNER
+───────────────────────────────────────── */
+.deploy-banner{
+  margin:0 12px 14px;
+  background:#FFF5F0;border:1.5px solid var(--terra-light);
+  border-radius:var(--r);padding:14px;
+}
+.deploy-banner h4{font-size:13px;font-weight:600;color:var(--terra);margin-bottom:8px}
+.deploy-banner ol{font-size:12px;color:#6B4432;padding-left:18px;line-height:1.7}
+.deploy-banner code{
+  display:block;
+  background:#FDDCCC;padding:6px 10px;border-radius:6px;
+  font-family:monospace;font-size:11px;
+  margin-top:8px;word-break:break-all;color:#7C2D12;
+}
+.deploy-banner button{
+  margin-top:10px;font-size:11px;color:var(--terra);
+  background:none;border:none;text-decoration:underline;
+  font-family:'DM Sans',sans-serif;
+}
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:calc(var(--tabs-h) + 74px);
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--navy);color:#fff;
+  font-size:13px;font-weight:500;
+  padding:10px 18px;border-radius:20px;
+  opacity:0;transition:all .3s;z-index:600;
+  white-space:nowrap;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─────────────────────────────────────────
+   HIDDEN INPUTS
+───────────────────────────────────────── */
+.hidden-input{display:none}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     APP HEADER
+═══════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header-left">
+    <h1>Carnet de Route · Corse</h1>
+    <p>16 – 30 mai 2026</p>
+  </div>
+  <div class="progress-ring" title="Avancement global">
+    <svg viewBox="0 0 46 46" width="46" height="46">
+      <circle class="pr-bg" cx="23" cy="23" r="18"/>
+      <circle class="pr-fg" id="prFg" cx="23" cy="23" r="18"
+        stroke-dasharray="113" stroke-dashoffset="113"/>
+    </svg>
+    <div class="pr-pct" id="prPct">0%</div>
+  </div>
+</header>
+
+<!-- Stage progress bar -->
+<div class="stage-progress">
+  <div class="stage-progress-fill" id="stageFill" style="width:0%"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════ -->
+<main class="main" id="mainArea" role="main"></main>
+
+<!-- ═══════════════════════════════════════
+     BOTTOM TABS
+═══════════════════════════════════════ -->
+<nav class="bottom-tabs" id="bottomTabs" role="navigation" aria-label="Etapes"></nav>
+
+<!-- FAB partage -->
+<button class="fab" id="fabBtn" aria-label="Partager ou exporter">↑</button>
+
+<!-- ═══════════════════════════════════════
+     PHOTO MODAL
+═══════════════════════════════════════ -->
+<div class="modal-bg" id="photoModal" role="dialog" aria-modal="true">
+  <div class="modal-topbar">
+    <h3 id="photoTitle">Photos</h3>
+    <button class="modal-close-btn" data-action="close-photos" aria-label="Fermer">✕</button>
+  </div>
+  <div class="modal-scroll" id="photoScroll">
+    <div class="photo-grid" id="photoGrid"></div>
+    <div class="photo-empty" id="photoEmpty">
+      <div class="big">📷</div>
+      <p>Aucune photo pour cette etape.<br>Appuyez ci-dessous pour en ajouter.</p>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-upload" data-action="trigger-upload">
+      <span>📷</span> Ajouter une photo
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     EXPORT SHEET
+═══════════════════════════════════════ -->
+<div class="sheet-bg" id="exportSheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Partager le carnet</h3>
+    <p>Envoyez votre progression et vos photos a la famille</p>
+    <div class="sheet-option" data-action="export-html">
+      <div class="so-icon">🌐</div>
+      <div>
+        <div class="so-title">Exporter en HTML</div>
+        <div class="so-desc">Fichier avec photos incluses — WhatsApp, email, Google Drive</div>
+      </div>
+    </div>
+    <div class="sheet-option" data-action="export-json">
+      <div class="so-icon">💾</div>
+      <div>
+        <div class="so-title">Sauvegarder la progression</div>
+        <div class="so-desc">Cases cochees + photos — importable sur un autre appareil</div>
+      </div>
+    </div>
+    <div class="sheet-option" data-action="copy-link">
+      <div class="so-icon">🔗</div>
+      <div>
+        <div class="so-title">Copier le lien GitHub Pages</div>
+        <div class="so-desc">Partager le roadbook de base avec la famille</div>
+      </div>
+    </div>
+    <div class="sheet-option" data-action="import-json">
+      <div class="so-icon">📥</div>
+      <div>
+        <div class="so-title">Importer une progression</div>
+        <div class="so-desc">Charger un fichier exporte par un membre de la famille</div>
+      </div>
+    </div>
+    <button class="btn-cancel" data-action="close-export">Fermer</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FULLSCREEN PHOTO VIEWER
+═══════════════════════════════════════ -->
+<div class="fs-bg" id="fsViewer" role="dialog" aria-modal="true">
+  <img id="fsImg" src="" alt="Photo plein ecran">
+  <button class="fs-close" data-action="close-fs" aria-label="Fermer">✕</button>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" class="hidden-input" id="photoInput" accept="image/*" multiple>
+<input type="file" class="hidden-input" id="importInput" accept=".json">
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────
+var GITHUB_URL = 'https://aqualio-png.github.io/corse-2026/';
+var STORAGE_KEY = 'corse2026_rb_v1';
+
+var TYPE_CFG = {
+  beach:   { emoji: '\u{1F3D6}', label: 'Plage',         from: '#0EA5E9', to: '#0369A1' },
+  hike:    { emoji: '\u{1F45F}', label: 'Randonnee',      from: '#22C55E', to: '#15803D' },
+  culture: { emoji: '\u{1F3DB}', label: 'Culture',        from: '#8B5CF6', to: '#5B21B6' },
+  food:    { emoji: '\u{1F37D}', label: 'Gastronomie',    from: '#C4633A', to: '#9A3412' },
+  drive:   { emoji: '\u{1F697}', label: 'Trajet',         from: '#64748B', to: '#334155' },
+  depart:  { emoji: '\u26F4',    label: 'Depart',         from: '#0B1929', to: '#1E3A5F' }
+};
+
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+var STAGES = [
+  {
+    id:'pv', name:'Porto-Vecchio', icon:'\u{1F30A}',
+    dates:'16 \u2013 20 mai', desc:'Plages sauvages \u00b7 Bonifacio \u00b7 Citadelle',
+    days:[
+      { n:1, date:'16', month:'mai', jour:'Sam', weather:'cloud', wlabel:'Nuageux', tmin:10, tmax:17,
+        title:'Arriv\u00e9e & plages sud', subtitle:'Tamaricciu \u00b7 Folaca \u00b7 Vieille ville',
+        stops:[
+          { id:'s01', type:'beach',   name:'Plage de Tamaricciu',   desc:'Eau cristalline, 10 min \u00e0 pied depuis Palombaggia. Id\u00e9al snorkeling et baignade dans un cadre pr\u00e9serv\u00e9.', tip:'Eau ~15\u00b0C en mai. Arrivez t\u00f4t pour le meilleur emplacement. Parking Palombaggia : 10\u20ac/j.' },
+          { id:'s02', type:'beach',   name:'Plage de la Folaca',    desc:'Au sud de Tamaricciu, 5 min \u00e0 pied. Plus calme, plus sauvage. Rochers roses et sable blanc immacul\u00e9.', tip:'Reli\u00e9e \u00e0 Tamaricciu par un sentier c\u00f4tier balis\u00e9. Pas de commerces \u2014 emportez \u00e0 boire.' },
+          { id:'s03', type:'culture', name:'Citadelle & vieille ville', desc:'Remparts g\u00e9nois du XVe, ruelles color\u00e9es, boutiques d\'artisans. Vue panoramique sur la baie au coucher du soleil.', tip:'Bus \u00e9lectrique gratuit depuis les parkings p\u00e9riph\u00e9riques. Pittoresque \u00e0 la lumi\u00e8re du soir.' },
+          { id:'s04', type:'food',    name:'D\u00eener au Divin \u2605 4.9', desc:'Pasta truFF\u00e9e, salade de ch\u00e8vre, ambiance intime dans la citadelle. L\'un des meilleurs restaurants du sud.', tip:'R\u00e9servez imp\u00e9rativement. T\u00e9l : +33 4 89 14 89 45. Ouvert d\u00e8s 18h30.' }
+        ]
+      },
+      { n:2, date:'17', month:'mai', jour:'Dim', weather:'cloud', wlabel:'Variable', tmin:12, tmax:17,
+        title:'Excursion Bonifacio', subtitle:'Falaises \u00b7 Citadelle \u00b7 Escalier du Roi',
+        stops:[
+          { id:'s05', type:'drive',   name:'Route D859 \u2192 Bonifacio', desc:'30 km de route panoramique sur le maquis odorant. Arr\u00eats photos sur les belv\u00e9d\u00e8res surplombant la mer.', tip:'Plein essence \u00e0 Porto-Vecchio \u2014 aucune station avant Bonifacio.' },
+          { id:'s06', type:'culture', name:'Haute-ville de Bonifacio', desc:'Citadelle m\u00e9di\u00e9vale perch\u00e9e sur des falaises calcaires de 60 m. Rues pi\u00e9tonnes, maisons color\u00e9es.', tip:'Le soir, la lumi\u00e8re dorée sur les falaises est spectaculaire. Pr\u00e9voyez 2h de visite.' },
+          { id:'s07', type:'hike',    name:'Escalier du Roi d\'Aragon', desc:'187 marches taill\u00e9es dans la falaise calcaire au XVe si\u00e8cle. Vue vertigineuse sur le d\u00e9troit de Bonifacio.', tip:'Chaussures ferm\u00e9es obligatoires. Acc\u00e8s payant (~3\u20ac). Ferme t\u00f4t en basse saison.' },
+          { id:'s08', type:'beach',   name:'Plage de Piantarella', desc:'Lagon turquoise \u00e0 3 km, peu profond, id\u00e9al pour kitesurf ou baignade tranquille. Eau souvent chaude.', tip:'La plus belle plage de la p\u00e9ninsule de Bonifacio, souvent vent\u00e9e en mai.' }
+        ]
+      },
+      { n:3, date:'18', month:'mai', jour:'Lun', weather:'cloud', wlabel:'Eclaircies', tmin:10, tmax:18,
+        title:'Journ\u00e9e plages sud', subtitle:'Palombaggia \u00b7 Santa Giulia \u00b7 Ap\u00e9ro',
+        stops:[
+          { id:'s09', type:'beach',   name:'Plage de Palombaggia', desc:'Sable blanc immacul\u00e9, pins parasols, eaux turquoise. L\'ic\u00f4ne du sud corse. Incontournable.', tip:'Arrivez avant 9h30 en mai pour avoir le choix. Bar de plage ouvert.' },
+          { id:'s10', type:'beach',   name:'Plage de Santa Giulia', desc:'Grande baie abritée, eaux peu profondes et chaudes. Bar de plage, sports nautiques disponibles.', tip:'Le bar La Plage est r\u00e9put\u00e9. Bon spot pour une pause d\u00e9jeuner les pieds dans le sable.' },
+          { id:'s11', type:'food',    name:'Ap\u00e9ro coucher du soleil', desc:'Vue panoramique depuis la citadelle. Ros\u00e9 corse, lonzu et charcuterie artisanale face \u00e0 la baie.', tip:'Bar Le Point de Vue (citadelle) ouvre \u00e0 17h. Coucher de soleil vers 21h15 en mai.' }
+        ]
+      },
+      { n:4, date:'19', month:'mai', jour:'Mar', weather:'cloud', wlabel:'Variable', tmin:11, tmax:17,
+        title:'D\u00e9tente & gastronomie', subtitle:'March\u00e9 \u00b7 Mus\u00e9e de Levie \u00b7 Casa Corsa',
+        stops:[
+          { id:'s12', type:'food',    name:'March\u00e9 de Porto-Vecchio', desc:'Fromages AOP, charcuterie artisanale, miels de maquis, confitures de ch\u00e2taigne et vins locaux.', tip:'Ouvert le matin seulement. Arrivez t\u00f4t pour les meilleurs produits.' },
+          { id:'s13', type:'culture', name:'Mus\u00e9e de l\'Alta Rocca \u2013 Levie', desc:'La Dame de Bonifacio (7 000 ans), plus vieux squelette corse. Collection pr\u00e9historique exceptionnelle.', tip:'\u00c0 45 min de PV. Id\u00e9al si le ciel est couvert. Entr\u00e9e ~5\u20ac. Tr\u00e8s peu fr\u00e9quent\u00e9 en mai.' },
+          { id:'s14', type:'food',    name:'D\u00eener \u00e0 Casa Corsa \u2605 4.7', desc:'Poulpe grill\u00e9, figatelli, dessert au ch\u00e2taigne. Vue sur le port de plaisance et les \u00eeles.', tip:'Grand choix de vins corses. R\u00e9servation conseill\u00e9e. T\u00e9l : +33 4 95 20 38 87' }
+        ]
+      },
+      { n:5, date:'20', month:'mai', jour:'Mer', weather:'sun', wlabel:'Beau', tmin:13, tmax:18,
+        title:'Porto-Vecchio \u2192 Linguizzetta', subtitle:'RN198 \u00b7 Al\u00e9ria \u00b7 Etang de Diane',
+        stops:[
+          { id:'s15', type:'drive',   name:'RN198 \u2013 C\u00f4te est (120 km)', desc:'Route c\u00f4te est vers le nord : for\u00eats de pins, \u00e9tangs, villages corses et plages \u00e0 perte de vue.', tip:'Route rapide et plate. Comptez 2h avec pauses. Pas de p\u00e9ages.' },
+          { id:'s16', type:'culture', name:'Arr\u00eat \u00e0 Al\u00e9ria', desc:'Mus\u00e9e arch\u00e9ologique J\u00e9r\u00f4me-Carcopino : vestiges de la plus grande cit\u00e9 romaine de Corse.', tip:'Forum, thermes et temple visibles. Mus\u00e9e entr\u00e9e ~3\u20ac.' },
+          { id:'s17', type:'food',    name:'Hu\u00eetres de l\'Etang de Diane', desc:'Les ostr\u00e9iculteurs vendent en direct au bord de l\'\u00e9tang. Parmi les meilleures hu\u00eetres de M\u00e9diterran\u00e9e.', tip:'Zone Natura 2000. Comptez ~10\u20ac la douzaine. Accord parfait : picpoul de pinet.' }
+        ]
+      }
+    ]
+  },
+  {
+    id:'li', name:'Linguizzetta', icon:'\u{1FAB8}',
+    dates:'20 \u2013 23 mai', desc:'Etang de Diane \u00b7 Plage sauvage \u00b7 Al\u00e9ria romaine',
+    days:[
+      { n:6, date:'21', month:'mai', jour:'Jeu', weather:'best', wlabel:'Meilleure m\u00e9t\u00e9o \u2605', tmin:14, tmax:19,
+        title:'\u2605 Plage & \u00e9tang de Diane', subtitle:'Baignade \u00b7 Kayak \u00b7 Hu\u00eetres',
+        stops:[
+          { id:'s18', type:'beach',   name:'Plage de Linguizzetta', desc:'Longue plage de sable fin quasi d\u00e9serte, eau claire et peu profonde. Un paradis discret et pr\u00e9serv\u00e9.', tip:'Pas de baignade surveill\u00e9e en mai. Restez pr\u00e8s du bord si des enfants viennent.' },
+          { id:'s19', type:'hike',    name:'Kayak & paddle sur l\'\u00e9tang', desc:'Location de kayaks sur l\'\u00e9tang de Diane (eau calme). Faune riche : h\u00e9rons, flamants roses, tortues.', tip:'Location disponible \u00e0 proximit\u00e9. Id\u00e9al t\u00f4t le matin pour la lumi\u00e8re et le silence.' },
+          { id:'s20', type:'food',    name:'D\u00e9jeuner chez les ostr\u00e9iculteurs', desc:'Plateau d\'hu\u00eetres et moules les pieds dans l\'eau, ros\u00e9 local. Exp\u00e9rience unique et authentique.', tip:'C\'est statistiquement la meilleure journ\u00e9e m\u00e9t\u00e9o du s\u00e9jour. Restez dehors au maximum !' },
+          { id:'s21', type:'beach',   name:'Baignade apr\u00e8s-midi', desc:'Profitez de la chaleur (19\u00b0C max) pour une longue session plage. Snorkeling recommand\u00e9 dans les rochers.', tip:'L\'eau m\u00e9diterran\u00e9enne est \u00e0 ~17\u00b0C fin mai : agr\u00e9able sans combinaison.' }
+        ]
+      },
+      { n:7, date:'22', month:'mai', jour:'Ven', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:14, tmax:20,
+        title:'Al\u00e9ria & Plage de Pinia', subtitle:'Ruines romaines \u00b7 Sable blond \u00b7 Relax',
+        stops:[
+          { id:'s22', type:'culture', name:'Site arch\u00e9ologique d\'Al\u00e9ria', desc:'Forum, thermes, temple et citadelle m\u00e9di\u00e9vale superpos\u00e9s. Colonisation grecque puis romaine en un seul site.', tip:'L\'un des sites les plus riches de Corse. Quasi vide de touristes en mai.' },
+          { id:'s23', type:'culture', name:'Mus\u00e9e J\u00e9r\u00f4me-Carcopino', desc:'C\u00e9ramiques attiques, bijoux en or, monnaies : collection exceptionnelle d\'art antique.', tip:'Comptez 1h30. Entr\u00e9e ~3\u20ac. Catalogue disponible \u00e0 la boutique.' },
+          { id:'s24', type:'beach',   name:'Plage de Pinia', desc:'4 km de sable blond entre mer et pin\u00e8de, eaux turquoise peu profondes. Idyllique et peu connue.', tip:'Acc\u00e8s libre, parking gratuit. Moins c\u00e9l\u00e8bre que les plages du sud \u2014 profitez-en.' },
+          { id:'s25', type:'food',    name:'Soir\u00e9e \u00e0 Ghisonaccia', desc:'La capitale de la Plaine Orientale. Restaurants, march\u00e9s, ambiance locale et authentique.', tip:'\u00c0 12 km de Linguizzetta. Pas touristique, 100% corse. Bonnes pizzerias.' }
+        ]
+      },
+      { n:8, date:'23', month:'mai', jour:'Sam', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:15, tmax:21,
+        title:'Linguizzetta \u2192 Bastia', subtitle:'RN198 \u00b7 Castagniccia \u00b7 120 km',
+        stops:[
+          { id:'s26', type:'drive',   name:'RN198 nord vers Bastia', desc:'C\u00f4te est jusqu\'\u00e0 Moriani, puis mont\u00e9e dans les collines de la Castagniccia.', tip:'Plein essence avant de quitter Ghisonaccia. Stations rares en Castagniccia.' },
+          { id:'s27', type:'hike',    name:'Col de Lancone (D237)', desc:'Belv\u00e9d\u00e8re panoramique sur mer et montagne. Ch\u00eanes-li\u00e8ges et maquis odorant.', tip:'Petite route sinueuse mais magnifique. 20 min de d\u00e9tour qui vaut le coup.' },
+          { id:'s28', type:'culture', name:'San Nicolao \u2013 Castagniccia', desc:'Village perch\u00e9 typique, chapelles baroques et paysages de ch\u00e2taigniers centenaires.', tip:'La Castagniccia est la r\u00e9gion la plus authentique et rurale de Corse. Coup de coeur garanti.' },
+          { id:'s29', type:'food',    name:'Arriv\u00e9e \u00e0 Bastia \u2013 Vieux port', desc:'Installation puis flan\u00e9rie sur le vieux port. Ap\u00e9ro et fruits de mer face aux bateaux de p\u00eache.', tip:'Le vieux port est pi\u00e9ton le soir. Ambiance tr\u00e8s vivante et authentique.' }
+        ]
+      }
+    ]
+  },
+  {
+    id:'ba', name:'Bastia', icon:'\u2693',
+    dates:'23 \u2013 26 mai', desc:'Terra Vecchia \u00b7 Cap Corse \u00b7 Saint-Florent',
+    days:[
+      { n:9, date:'24', month:'mai', jour:'Dim', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:15, tmax:21,
+        title:'Terra Vecchia & vieux port', subtitle:'Baroque \u00b7 Citadelle \u00b7 Place Saint-Nicolas',
+        stops:[
+          { id:'s30', type:'culture', name:'Quartier Terra Vecchia', desc:'Le plus beau quartier de Bastia. Eglises baroques, lavoirs, passages secrets et ruelles color\u00e9es.', tip:'Commencez par la rue Cardinal Viale t\u00f4t le matin : lumi\u00e8re exceptionnelle.' },
+          { id:'s31', type:'culture', name:'Eglise Saint-Jean-Baptiste', desc:'Fa\u00e7ade baroque \u00e0 deux tours jumelles, int\u00e9rieur richement d\u00e9cor\u00e9. La plus grande \u00e9glise de Corse.', tip:'Acc\u00e8s libre. La nef int\u00e9rieure est saisissante. Visite incontournable \u00e0 Bastia.' },
+          { id:'s32', type:'culture', name:'Citadelle & mus\u00e9e d\'ethnographie', desc:'Mus\u00e9e corse dans l\'ancienne gouvernance g\u00e9noise. Vue splendide depuis le jardin Romieu.', tip:'Entr\u00e9e ~5\u20ac. La vue depuis le jardin vaut \u00e0 elle seule la mont\u00e9e.' },
+          { id:'s33', type:'food',    name:'D\u00eener au vieux port', desc:'Aziminu (bouillabaisse corse), langoustes, vins de Patrimonio face aux bateaux de p\u00eache.', tip:'L\'Osteria di u Portu est excellent et pas trop cher. R\u00e9servez la veille.' }
+        ]
+      },
+      { n:10, date:'25', month:'mai', jour:'Lun', weather:'sun', wlabel:'Beau', tmin:16, tmax:21,
+        title:'Excursion Cap Corse', subtitle:'D80 \u00b7 Nonza \u00b7 Plage noire \u00b7 Centuri',
+        stops:[
+          { id:'s34', type:'drive',   name:'Route D80 du Cap Corse', desc:'Route en corniche vertigineuse sur 100 km. Falaises plongeant dans la mer, hameaux perch\u00e9s.', tip:'Partez t\u00f4t (8h) pour le tour complet dans la journ\u00e9e. Essence \u00e0 Bastia avant.' },
+          { id:'s35', type:'culture', name:'Village de Nonza', desc:'Village noir sur falaise. Tour g\u00e9noise de Santa-Barbara, l\u00e9gende de la source sous-marine.', tip:'Spectaculaire vu du belvéd\u00e8re. La descente \u00e0 la plage est raide (200 marches).' },
+          { id:'s36', type:'beach',   name:'Plage noire de Nonza', desc:'Sable sombre d\'ardoise et de serpentine. Ph\u00e9nom\u00e8ne g\u00e9ologique unique en M\u00e9diterran\u00e9e.', tip:'Eau froide et courant parfois fort en mai. Ne pas s\'\u00e9loigner du bord.' },
+          { id:'s37', type:'food',    name:'Fruits de mer \u00e0 Centuri', desc:'Le plus petit port de p\u00eache de France. Homards bleus et cigales de mer p\u00each\u00e9s du matin.', tip:'R\u00e9servez imp\u00e9rativement \u2014 le port n\'a que 3-4 restaurants, complets vite.' }
+        ]
+      },
+      { n:11, date:'26', month:'mai', jour:'Mar', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:16, tmax:22,
+        title:'Bastia \u2192 Ile-Rousse', subtitle:'Saint-Florent \u00b7 Agriates \u00b7 80 km',
+        stops:[
+          { id:'s38', type:'drive',   name:'D81 \u2192 Saint-Florent', desc:'Route \u00e0 travers le Col de Teghime (536 m) et le D\u00e9sert des Agriates. Paysage lunaire saisissant.', tip:'Stop au col : vue sur les deux c\u00f4tes de la Corse par temps clair. Photo obligatoire.' },
+          { id:'s39', type:'culture', name:'Saint-Florent & citadelle', desc:'Jolie citadelle g\u00e9noise, port anim\u00e9, village chic mais authentique. Cath\u00e9drale du Nebbio.', tip:'Point de d\u00e9part des bateaux pour les plages des Agriates.' },
+          { id:'s40', type:'beach',   name:'Plage du Loto (Agriates)', desc:'20 min de navette depuis Saint-Florent. L\'une des plus belles plages de Corse. Eaux \u00e9meraude.', tip:'Navettes bateau ~10\u20ac AR. Pas de commerces \u2014 emportez eau et pique-nique.' },
+          { id:'s41', type:'drive',   name:'Arriv\u00e9e \u00e0 Ile-Rousse', desc:'Route c\u00f4ti\u00e8re finale via D81. L\'Ile-Rousse appara\u00eet au d\u00e9tour d\'un virage, ocre dans la lumi\u00e8re de fin d\'apr\u00e8s-midi.', tip:'Arriv\u00e9e id\u00e9ale vers 18h pour le coucher de soleil sur la place Paoli.' }
+        ]
+      }
+    ]
+  },
+  {
+    id:'ir', name:'Ile-Rousse', icon:'\u{1F305}',
+    dates:'26 \u2013 30 mai', desc:'Balagne \u00b7 Bodri \u00b7 Sant\'Antonino \u00b7 D\u00e9part',
+    days:[
+      { n:12, date:'27', month:'mai', jour:'Mer', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:17, tmax:22,
+        title:'Ile-Rousse & ses plages', subtitle:'Ile de la Pietra \u00b7 Bodri \u00b7 March\u00e9',
+        stops:[
+          { id:'s42', type:'hike',    name:'Ile de la Pietra', desc:'Promontoire de rochers rouges reli\u00e9 \u00e0 la ville. Phare, vue panoramique, faune marine remarquable.', tip:'Accessible \u00e0 pied depuis le port. 20 min de balade facile. Magnifique au coucher de soleil.' },
+          { id:'s43', type:'beach',   name:'Plage de Bodri', desc:'3 km de sable roux, eaux cristallines. Class\u00e9e parmi les plus belles du nord de la Corse.', tip:'Bus depuis le centre-ville en mai (gratuit). Parking payant en juillet-ao\u00fbt.' },
+          { id:'s44', type:'food',    name:'March\u00e9 couvert d\'Ile-Rousse', desc:'Fromages de brebis, huile d\'olive de Balagne, miel de ch\u00e2taigne, charcuterie artisanale.', tip:'Ouvert tous les matins. En mai le choix est excellent et sans la foule estivale.' },
+          { id:'s45', type:'beach',   name:'Plage de la Roya (en ville)', desc:'Plage urbaine au coeur d\'Ile-Rousse. Parfaite pour un ap\u00e9ro les pieds dans le sable.', tip:'Des transats et bars de plage ouverts d\u00e8s mai. Ambiance d\u00e9contract\u00e9e et familiale.' }
+        ]
+      },
+      { n:13, date:'28', month:'mai', jour:'Jeu', weather:'sun', wlabel:'Beau', tmin:17, tmax:22,
+        title:'Route de Balagne', subtitle:'Sant\'Antonino \u00b7 Pigna \u00b7 Speloncato',
+        stops:[
+          { id:'s46', type:'drive',   name:'D71 \u2013 Route de Balagne', desc:'Route sinueuse entre oliviers centenaires, vignes et maquis en fleur. La plus belle de Balagne.', tip:'Comptez 3h pour 25 km : chaque village m\u00e9rite l\'arr\u00eat. Pas de grande route.' },
+          { id:'s47', type:'culture', name:'Sant\'Antonino', desc:'Plus beau village de France. Ruelles m\u00e9di\u00e9vales \u00e0 500 m d\'altitude, vue sur mer et montagne.', tip:'Acc\u00e8s pi\u00e9ton uniquement. Parking en bas. T\u00f4t le matin pour les meilleures photos.' },
+          { id:'s48', type:'culture', name:'Pigna \u2013 Village des artisans', desc:'Village vivant : luthiers, c\u00e9ramistes, souffleurs de verre. Artisanat d\'art exceptionnel.', tip:'Des concerts ont lieu le soir en \u00e9t\u00e9. Office de Tourisme pour le programme.' },
+          { id:'s49', type:'culture', name:'Speloncato', desc:'Village perch\u00e9 silencieux, \u00e9glise baroque, terrasse avec vue \u00e0 360\u00b0 sur la Balagne et la mer.', tip:'Moins connu que les deux pr\u00e9c\u00e9dents \u2014 c\'est son charme. Caf\u00e9 de la place ouvert.' }
+        ]
+      },
+      { n:14, date:'29', month:'mai', jour:'Ven', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:17, tmax:22,
+        title:'Calvi & derni\u00e8re plage', subtitle:'Citadelle \u00b7 Plage de Calvi \u00b7 D\u00eener d\'adieu',
+        stops:[
+          { id:'s50', type:'drive',   name:'D81 \u2192 Calvi (25 min)', desc:'Belle route c\u00f4ti\u00e8re face \u00e0 la baie de Calvi. La citadelle appara\u00eet au loin comme une forteresse mythique.', tip:'Parking \u00e9glise Sainte-Marie : accessible et gratuit. Centre-ville \u00e0 pied.' },
+          { id:'s51', type:'culture', name:'Citadelle de Calvi', desc:'Forteresse g\u00e9noise du XVe si\u00e8cle. Maison de Christophe Colomb (tradition corse). Vue sur le Monte Cinto.', tip:'Mont\u00e9e au sommet de la tour pour la vue la plus spectaculaire. Acc\u00e8s libre \u00e0 la citadelle.' },
+          { id:'s52', type:'beach',   name:'Plage de Calvi', desc:'6 km de sable fin, eau \u00e9meraude, face \u00e0 la citadelle et la cha\u00eene des montagnes. La plus belle baie du nord.', tip:'Spots snorkeling au pied du m\u00f4le Saint-Antoine. Transats disponibles en mai.' },
+          { id:'s53', type:'food',    name:'D\u00eener d\'adieu \u00e0 Ile-Rousse', desc:'Langoustes grill\u00e9es, vins de Patrimonio et eau-de-vie de ch\u00e2taigne. La derni\u00e8re nuit se f\u00eate.', tip:'Faites vos bagages ce soir. D\u00e9part demain matin pour Marseille.' }
+        ]
+      },
+      { n:15, date:'30', month:'mai', jour:'Sam', weather:'sun', wlabel:'Ensoleill\u00e9', tmin:17, tmax:22,
+        title:'D\u00e9part \u2192 Marseille', subtitle:'Ferry \u00b7 Avion \u00b7 Train des Plages',
+        stops:[
+          { id:'s54', type:'depart',  name:'Ferry Corsica Linea', desc:'Ile-Rousse \u2192 Marseille. Travers\u00e9e 5-7h. D\u00e9part matin ou apr\u00e8s-midi. V\u00e9hicule accept\u00e9. La meilleure option avec une voiture.', tip:'R\u00e9servez longtemps \u00e0 l\'avance en mai. Budget ~70-130\u20ac/pers selon cabine.' },
+          { id:'s55', type:'depart',  name:'Avion depuis Calvi', desc:'A\u00e9roport de Calvi\u2013Sainte-Catherine (25 km). Vols Air France / Volotea vers Marseille et Nice.', tip:'Vol ~1h. Plus rapide si pas de voiture. Taxi Ile-Rousse \u2192 Calvi ~40\u20ac.' },
+          { id:'s56', type:'depart',  name:'Train CFC + Ferry Bastia', desc:'Train des Plages Ile-Rousse \u2192 Bastia (2h, paysage magnifique) puis ferry Bastia \u2192 Marseille (13h).', tip:'L\'option la plus pittoresque. Le train corse longe la c\u00f4te \u2014 exp\u00e9rience inoubliable.' }
+        ]
+      }
+    ]
+  }
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+var state = { checked: {}, photos: {} };
+var curStage = 0;
+var openDayKey = null;
+var photoModalStopId = null;
+var photoModalStopName = '';
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {
+    showToast('Stockage plein. Supprimez des photos pour liberer de l\'espace.');
+  }
+}
+
+function countAll() {
+  var total = 0, checked = 0;
+  STAGES.forEach(function(s) {
+    s.days.forEach(function(d) {
+      d.stops.forEach(function(st) {
+        total++;
+        if (state.checked[st.id]) checked++;
+      });
+    });
+  });
+  return { total: total, checked: checked };
+}
+
+function countStage(si) {
+  var s = STAGES[si];
+  var total = 0, checked = 0;
+  s.days.forEach(function(d) {
+    d.stops.forEach(function(st) {
+      total++;
+      if (state.checked[st.id]) checked++;
+    });
+  });
+  return { total: total, checked: checked };
+}
+
+// ─────────────────────────────────────────
+// RENDER TABS
+// ─────────────────────────────────────────
+function renderTabs() {
+  var nav = document.getElementById('bottomTabs');
+  nav.innerHTML = '';
+  STAGES.forEach(function(s, i) {
+    var c = countStage(i);
+    var pct = c.total > 0 ? Math.round(c.checked / c.total * 100) : 0;
+    var btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === curStage ? ' active' : '');
+    btn.setAttribute('data-action', 'switch-stage');
+    btn.setAttribute('data-stage', i);
+    btn.setAttribute('aria-label', s.name);
+    btn.innerHTML = '<span class="tab-icon">' + s.icon + '</span>'
+      + '<span class="tab-label">' + s.name.split(' ')[0] + '</span>'
+      + '<div class="tab-progress"><div class="tab-progress-fill" style="width:' + pct + '%"></div></div>';
+    nav.appendChild(btn);
+  });
+}
+
+// ─────────────────────────────────────────
+// RENDER PROGRESS
+// ─────────────────────────────────────────
+function renderProgress() {
+  var all = countAll();
+  var pct = all.total > 0 ? Math.round(all.checked / all.total * 100) : 0;
+  var len = 113;
+  var offset = len - (pct / 100 * len);
+  document.getElementById('prFg').setAttribute('stroke-dashoffset', offset);
+  document.getElementById('prPct').textContent = pct + '%';
+
+  var sc = countStage(curStage);
+  var spct = sc.total > 0 ? Math.round(sc.checked / sc.total * 100) : 0;
+  document.getElementById('stageFill').style.width = spct + '%';
+}
+
+// ─────────────────────────────────────────
+// RENDER MAIN
+// ─────────────────────────────────────────
+function renderMain() {
+  var s = STAGES[curStage];
+  var sc = countStage(curStage);
+  var main = document.getElementById('mainArea');
+  var wxMap = { sun: 'wx-sun', cloud: 'wx-cloud', best: 'wx-best' };
+
+  var html = '<div class="stage-hero">'
+    + '<h2>' + s.icon + ' ' + s.name + '</h2>'
+    + '<p>' + s.desc + '</p>'
+    + '<div class="stage-chips">'
+    + '<span class="chip">' + s.dates + '</span>'
+    + '<span class="chip hi">' + sc.checked + '/' + sc.total + ' etapes</span>'
+    + '</div></div>';
+
+  // Deploy banner (first time only)
+  if (!localStorage.getItem('rb_banner_ok') && curStage === 0) {
+    html += '<div class="deploy-banner" id="deployBanner">'
+      + '<h4>\u{1F680} Deployer sur GitHub Pages</h4>'
+      + '<ol>'
+      + '<li>Creez le depot <b>corse-2026</b> sur votre compte GitHub</li>'
+      + '<li>Uploadez ce fichier comme <b>index.html</b> a la racine</li>'
+      + '<li>Settings &rarr; Pages &rarr; Branch: main &rarr; Save</li>'
+      + '</ol>'
+      + '<code>' + GITHUB_URL + '</code>'
+      + '<button data-action="dismiss-banner">Compris, ne plus afficher</button>'
+      + '</div>';
+  }
+
+  s.days.forEach(function(day, di) {
+    var dayKey = curStage + '-' + di;
+    var isOpen = openDayKey === dayKey;
+    var dayChecked = day.stops.filter(function(st) { return !!state.checked[st.id]; }).length;
+    var dayTotal = day.stops.length;
+    var allDone = dayChecked === dayTotal;
+
+    html += '<div class="day-wrap">'
+      + '<div class="day-card">'
+      + '<div class="day-header" data-action="toggle-day" data-key="' + dayKey + '">'
+      + '<div class="day-num' + (allDone ? ' done' : '') + '">'
+      + '<span class="dn">' + day.date + '</span>'
+      + '<span class="dm">' + day.month + '</span>'
+      + '</div>'
+      + '<div class="day-info">'
+      + '<h3>' + (allDone ? '\u2713 ' : '') + day.title + '</h3>'
+      + '<p>' + day.jour + ' \u00b7 ' + day.wlabel + ' \u00b7 ' + day.tmin + '\u2013' + day.tmax + '\u00b0C \u00b7 ' + dayChecked + '/' + dayTotal + '</p>'
+      + '</div>'
+      + '<div class="day-right">'
+      + '<span class="weather-badge ' + (wxMap[day.weather] || 'wx-cloud') + '">' + day.wlabel.split(' ')[0] + '</span>'
+      + '<span class="chev' + (isOpen ? ' open' : '') + '">\u2304</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="day-body' + (isOpen ? ' open' : '') + '">';
+
+    day.stops.forEach(function(stop) {
+      var isChecked = !!state.checked[stop.id];
+      var photos = state.photos[stop.id] || [];
+      var cfg = TYPE_CFG[stop.type] || TYPE_CFG.drive;
+
+      html += '<div class="stop-item' + (isChecked ? ' done' : '') + '" id="si-' + stop.id + '">';
+
+      // Image area
+      html += '<div class="stop-img-area" data-action="open-photos" data-stop-id="' + stop.id + '" data-stop-name="' + encAttr(stop.name) + '">';
+      if (photos.length > 0) {
+        html += '<img class="stop-img-real" src="' + photos[0] + '" alt="' + encAttr(stop.name) + '">'
+          + '<div class="stop-type-tag">' + cfg.emoji + ' ' + cfg.label + '</div>';
+        if (photos.length > 1) {
+          html += '<div class="stop-photo-badge on">+' + (photos.length - 1) + ' photo' + (photos.length > 2 ? 's' : '') + '</div>';
+        }
+      } else {
+        html += '<div class="stop-img-bg" style="background:linear-gradient(135deg,' + cfg.from + ',' + cfg.to + ')">'
+          + '<span class="bg-emoji">' + cfg.emoji + '</span>'
+          + '</div>'
+          + '<div class="stop-type-tag">' + cfg.label + '</div>'
+          + '<div class="stop-add-hint">\uD83D\uDCF7 Appuyer pour ajouter une photo</div>';
+      }
+      html += '</div>';
+
+      // Content
+      html += '<div class="stop-content">'
+        + '<div class="stop-top">'
+        + '<div class="stop-cb' + (isChecked ? ' checked' : '') + '" data-action="toggle-stop" data-stop-id="' + stop.id + '" role="checkbox" aria-checked="' + isChecked + '" aria-label="' + encAttr(stop.name) + '">'
+        + '<svg width="14" height="14" viewBox="0 0 14 14" fill="none">'
+        + '<path d="M2 7l3.5 3.5L12 3" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '</svg></div>'
+        + '<div class="stop-text">'
+        + '<h4>' + stop.name + '</h4>'
+        + '<p>' + stop.desc + '</p>'
+        + (stop.tip ? '<div class="stop-tip">\uD83D\uDCA1 ' + stop.tip + '</div>' : '')
+        + '</div></div>'
+        + '<div class="stop-actions">'
+        + '<button class="btn-add-photo" data-action="open-photos" data-stop-id="' + stop.id + '" data-stop-name="' + encAttr(stop.name) + '">'
+        + '\uD83D\uDCF7 ' + (photos.length === 0 ? 'Ajouter une photo' : 'Ajouter d\'autres photos')
+        + '</button>'
+        + (photos.length > 0
+          ? '<button class="btn-see-photos on" data-action="open-photos" data-stop-id="' + stop.id + '" data-stop-name="' + encAttr(stop.name) + '">Voir (' + photos.length + ')</button>'
+          : '')
+        + '</div></div>';
+
+      html += '</div>';
+    });
+
+    html += '</div></div></div>';
+  });
+
+  main.innerHTML = html;
+}
+
+function encAttr(s) {
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function render() {
+  var sy = window.scrollY;
+  renderTabs();
+  renderMain();
+  renderProgress();
+  window.scrollTo(0, sy);
+}
+
+// ─────────────────────────────────────────
+// EVENT DELEGATION
+// ─────────────────────────────────────────
+document.body.addEventListener('click', function(e) {
+  var el = e.target.closest('[data-action]');
+  if (!el) return;
+  var action = el.dataset.action;
+
+  switch(action) {
+    case 'switch-stage':
+      curStage = parseInt(el.dataset.stage, 10);
+      openDayKey = null;
+      render();
+      window.scrollTo(0, 0);
+      break;
+
+    case 'toggle-day':
+      var key = el.dataset.key;
+      openDayKey = openDayKey === key ? null : key;
+      render();
+      setTimeout(function() {
+        var card = document.getElementById('mainArea');
+        var target = el.closest('.day-wrap');
+        if (target && openDayKey === key) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 60);
+      break;
+
+    case 'toggle-stop':
+      var sid = el.dataset.stopId;
+      state.checked[sid] = !state.checked[sid];
+      saveState();
+      // Patch DOM instead of full re-render
+      patchStop(sid);
+      renderProgress();
+      renderTabs();
+      // Update day header
+      var wrap = el.closest('.day-wrap');
+      if (wrap) updateDayHeader(wrap);
+      break;
+
+    case 'open-photos':
+      e.stopPropagation();
+      openPhotoModal(el.dataset.stopId, el.dataset.stopName);
+      break;
+
+    case 'close-photos':
+      closePhotoModal();
+      break;
+
+    case 'trigger-upload':
+      document.getElementById('photoInput').click();
+      break;
+
+    case 'close-export':
+      document.getElementById('exportSheet').classList.remove('open');
+      break;
+
+    case 'dismiss-banner':
+      localStorage.setItem('rb_banner_ok', '1');
+      var b = document.getElementById('deployBanner');
+      if (b) b.remove();
+      break;
+
+    case 'close-fs':
+      closeFullscreen();
+      break;
+
+    case 'export-html': exportHTML(); break;
+    case 'export-json': exportJSON(); break;
+    case 'copy-link':   copyLink();   break;
+    case 'import-json':
+      document.getElementById('importInput').click();
+      document.getElementById('exportSheet').classList.remove('open');
+      break;
+  }
+});
+
+// Delete photo button (inside modal, event delegation on grid)
+document.getElementById('photoGrid').addEventListener('click', function(e) {
+  var del = e.target.closest('[data-del]');
+  if (del) {
+    deletePhoto(parseInt(del.dataset.del, 10));
+    return;
+  }
+  var img = e.target.closest('.photo-thumb img');
+  if (img) {
+    var idx = parseInt(img.closest('.photo-thumb').dataset.idx, 10);
+    openFullscreen(idx);
+  }
+});
+
+// FAB
+document.getElementById('fabBtn').addEventListener('click', function() {
+  document.getElementById('exportSheet').classList.add('open');
+});
+
+// Export sheet backdrop
+document.getElementById('exportSheet').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+// Photo modal backdrop close
+document.getElementById('photoModal').addEventListener('click', function(e) {
+  if (e.target === this) closePhotoModal();
+});
+
+// Fullscreen close on bg click
+document.getElementById('fsViewer').addEventListener('click', function(e) {
+  if (e.target === this || e.target === document.getElementById('fsImg')) closeFullscreen();
+});
+
+// ─────────────────────────────────────────
+// STOP PATCH (no full re-render)
+// ─────────────────────────────────────────
+function patchStop(stopId) {
+  var isChecked = !!state.checked[stopId];
+  var item = document.getElementById('si-' + stopId);
+  if (!item) return;
+  if (isChecked) { item.classList.add('done'); } else { item.classList.remove('done'); }
+  var cb = item.querySelector('[data-action="toggle-stop"]');
+  if (cb) {
+    cb.setAttribute('aria-checked', isChecked);
+    if (isChecked) { cb.classList.add('checked'); } else { cb.classList.remove('checked'); }
+  }
+}
+
+function updateDayHeader(dayWrap) {
+  // Re-render just the count text in day-info p
+  var dayBody = dayWrap.querySelector('.day-body');
+  if (!dayBody) return;
+  var stops = dayBody.querySelectorAll('.stop-item');
+  var total = stops.length;
+  var checked = dayBody.querySelectorAll('.stop-item.done').length;
+  var allDone = checked === total;
+  var p = dayWrap.querySelector('.day-info p');
+  if (p) {
+    var parts = p.textContent.split('\u00b7');
+    if (parts.length >= 3) {
+      parts[parts.length - 1] = ' ' + checked + '/' + total;
+      p.textContent = parts.join('\u00b7');
+    }
+  }
+  var badge = dayWrap.querySelector('.day-num');
+  if (badge) {
+    if (allDone) { badge.classList.add('done'); } else { badge.classList.remove('done'); }
+  }
+  var h3 = dayWrap.querySelector('.day-info h3');
+  if (h3 && allDone && h3.textContent.charAt(0) !== '\u2713') {
+    h3.textContent = '\u2713 ' + h3.textContent;
+  } else if (h3 && !allDone && h3.textContent.charAt(0) === '\u2713') {
+    h3.textContent = h3.textContent.substring(2);
+  }
+}
+
+// ─────────────────────────────────────────
+// PHOTO MODAL
+// ─────────────────────────────────────────
+function openPhotoModal(stopId, stopName) {
+  photoModalStopId = stopId;
+  photoModalStopName = stopName;
+  document.getElementById('photoTitle').textContent = stopName;
+  renderPhotoGrid();
+  document.getElementById('photoModal').classList.add('open');
+}
+
+function closePhotoModal() {
+  document.getElementById('photoModal').classList.remove('open');
+  photoModalStopId = null;
+  render();
+}
+
+function renderPhotoGrid() {
+  var photos = (state.photos[photoModalStopId] || []);
+  var grid = document.getElementById('photoGrid');
+  var empty = document.getElementById('photoEmpty');
+  if (photos.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'flex';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.innerHTML = photos.map(function(src, i) {
+    return '<div class="photo-thumb" data-idx="' + i + '">'
+      + '<img src="' + src + '" alt="Photo ' + (i+1) + '" loading="lazy">'
+      + '<button class="photo-del-btn" data-del="' + i + '" aria-label="Supprimer la photo ' + (i+1) + '">\u2715</button>'
+      + '</div>';
+  }).join('');
+}
+
+function deletePhoto(idx) {
+  if (!state.photos[photoModalStopId]) return;
+  state.photos[photoModalStopId].splice(idx, 1);
+  if (state.photos[photoModalStopId].length === 0) {
+    delete state.photos[photoModalStopId];
+  }
+  saveState();
+  renderPhotoGrid();
+}
+
+// File input
+document.getElementById('photoInput').addEventListener('change', function() {
+  var files = Array.from(this.files);
+  if (!photoModalStopId || files.length === 0) return;
+  var done = 0;
+  files.forEach(function(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      compressImage(e.target.result, function(compressed) {
+        if (!state.photos[photoModalStopId]) state.photos[photoModalStopId] = [];
+        state.photos[photoModalStopId].push(compressed);
+        done++;
+        if (done === files.length) {
+          saveState();
+          renderPhotoGrid();
+          showToast(done + ' photo' + (done > 1 ? 's' : '') + ' ajoutee' + (done > 1 ? 's' : '') + ' !');
+        }
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+  this.value = '';
+});
+
+function compressImage(dataUrl, cb) {
+  var img = new Image();
+  img.onload = function() {
+    var w = img.width, h = img.height, max = 1400;
+    if (w > max || h > max) {
+      if (w > h) { h = Math.round(h * max / w); w = max; }
+      else { w = Math.round(w * max / h); h = max; }
+    }
+    var canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    cb(canvas.toDataURL('image/jpeg', 0.78));
+  };
+  img.src = dataUrl;
+}
+
+// ─────────────────────────────────────────
+// FULLSCREEN
+// ─────────────────────────────────────────
+function openFullscreen(idx) {
+  var src = (state.photos[photoModalStopId] || [])[idx];
+  if (!src) return;
+  document.getElementById('fsImg').src = src;
+  document.getElementById('fsViewer').classList.add('open');
+}
+function closeFullscreen() {
+  document.getElementById('fsViewer').classList.remove('open');
+}
+
+// ─────────────────────────────────────────
+// EXPORT / SHARE
+// ─────────────────────────────────────────
+function exportJSON() {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'corse2026_progression.json'; a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById('exportSheet').classList.remove('open');
+  showToast('Progression sauvegardee !');
+}
+
+document.getElementById('importInput').addEventListener('change', function() {
+  var file = this.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var imported = JSON.parse(e.target.result);
+      if (confirm('Importer cette progression ? Votre progression actuelle sera remplacee.')) {
+        state = imported;
+        saveState();
+        render();
+        showToast('Progression importee !');
+      }
+    } catch(err) {
+      alert('Fichier invalide.');
+    }
+  };
+  reader.readAsText(file);
+  this.value = '';
+});
+
+function copyLink() {
+  var url = GITHUB_URL;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(function() {
+      showToast('Lien copie !');
+    });
+  } else {
+    prompt('Copiez ce lien :', url);
+  }
+  document.getElementById('exportSheet').classList.remove('open');
+}
+
+function exportHTML() {
+  document.getElementById('exportSheet').classList.remove('open');
+  var c = countAll();
+  var photoCnt = 0;
+  Object.values(state.photos).forEach(function(arr) { photoCnt += arr.length; });
+
+  var sections = '';
+  STAGES.forEach(function(stage) {
+    var hasContent = false;
+    stage.days.forEach(function(day) {
+      day.stops.forEach(function(stop) {
+        if (state.checked[stop.id] || (state.photos[stop.id] && state.photos[stop.id].length > 0)) hasContent = true;
+      });
+    });
+    if (!hasContent) return;
+    sections += '<h2 style="font-family:Georgia,serif;font-size:18px;color:#0B1929;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid #C4633A">' + stage.icon + ' ' + stage.name + ' <span style="font-size:13px;color:#8B9BB4;font-weight:normal">' + stage.dates + '</span></h2>';
+    stage.days.forEach(function(day) {
+      day.stops.forEach(function(stop) {
+        var checked = !!state.checked[stop.id];
+        var photos = state.photos[stop.id] || [];
+        if (!checked && photos.length === 0) return;
+        var cfg = TYPE_CFG[stop.type] || TYPE_CFG.drive;
+        sections += '<div style="margin-bottom:16px;break-inside:avoid">'
+          + '<h3 style="font-size:14px;font-weight:600;margin-bottom:8px;color:#1A2A3A">'
+          + (checked ? '\u2705' : '\u2B1C') + ' ' + cfg.emoji + ' ' + stop.name
+          + '</h3>';
+        if (photos.length > 0) {
+          sections += '<div style="display:flex;flex-wrap:wrap;gap:8px">';
+          photos.forEach(function(src) {
+            sections += '<img src="' + src + '" style="width:calc(50% - 4px);border-radius:8px;object-fit:cover;aspect-ratio:4/3">';
+          });
+          sections += '</div>';
+        }
+        sections += '</div>';
+      });
+    });
+  });
+
+  if (!sections) {
+    sections = '<p style="color:#8B9BB4;font-style:italic">Aucune etape cochee ni photo ajoutee pour le moment.</p>';
+  }
+
+  var pct = c.total > 0 ? Math.round(c.checked / c.total * 100) : 0;
+  var doc = '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>Carnet Corse 2026 \u2014 Partage famille</title>'
+    + '<style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:720px;margin:0 auto;padding:20px;background:#FDFAF3;color:#1A2A3A}'
+    + 'h1{font-family:Georgia,serif;font-size:26px;margin-bottom:4px}'
+    + '.meta{color:#8B9BB4;font-size:13px;margin-bottom:20px}'
+    + '.bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden;margin-bottom:28px}'
+    + '.fill{height:100%;background:linear-gradient(90deg,#C4633A,#E07A52);border-radius:4px}'
+    + 'img{display:inline-block}'
+    + '</style></head><body>'
+    + '<h1>\uD83C\uDFDD Carnet de Route Corse 2026</h1>'
+    + '<p class="meta">16 \u2013 30 mai 2026 \u00b7 ' + c.checked + '/' + c.total + ' etapes visit\u00e9es \u00b7 ' + photoCnt + ' photos</p>'
+    + '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>'
+    + sections
+    + '<p style="margin-top:32px;font-size:11px;color:#8B9BB4">Genere depuis <a href="' + GITHUB_URL + '">' + GITHUB_URL + '</a></p>'
+    + '</body></html>';
+
+  var blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'corse2026_partage_famille.html'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Fichier partage genere !');
+}
+
+// ─────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+// ─────────────────────────────────────────
+// ANDROID BACK BUTTON
+// ─────────────────────────────────────────
+window.addEventListener('popstate', function() {
+  if (document.getElementById('fsViewer').classList.contains('open')) { closeFullscreen(); return; }
+  if (document.getElementById('photoModal').classList.contains('open')) { closePhotoModal(); return; }
+  if (document.getElementById('exportSheet').classList.contains('open')) {
+    document.getElementById('exportSheet').classList.remove('open');
+  }
+});
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+loadState();
+render();
+</script>
+</body>
+</html>
